@@ -1,0 +1,638 @@
+<!DOCTYPE html><html><head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:linear-gradient(160deg,#1a4a08 0%,#2d5a1b 40%,#1a4a08 100%);
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Press Start 2P',monospace;
+    padding:16px;
+  }
+  #app{width:520px;}
+
+  /* ---- SCREENS ---- */
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* ---- MAIN MENU ---- */
+  #menuScreen{
+    background:rgba(0,0,0,0.55);
+    border:3px solid #f5e642;
+    border-radius:12px;
+    padding:30px 24px;
+    text-align:center;
+    box-shadow:0 0 0 2px #5a3a00,0 12px 60px rgba(0,0,0,0.8);
+  }
+  #menuScreen h1{
+    color:#f5e642;
+    font-size:18px;
+    letter-spacing:3px;
+    text-shadow:3px 3px 0 #5a3a00;
+    margin-bottom:6px;
+  }
+  #menuScreen .tagline{color:#b8d98a;font-size:7px;margin-bottom:24px;letter-spacing:1px;}
+
+  /* Color picker */
+  .section-title{color:#f5e642;font-size:8px;margin-bottom:10px;text-align:left;letter-spacing:1px;}
+  #colorSection{background:rgba(255,255,255,0.07);border-radius:8px;padding:14px 16px;margin-bottom:20px;}
+  #colorSliderWrap{
+    display:flex;align-items:center;gap:10px;
+  }
+  #colorSlider{
+    flex:1;
+    -webkit-appearance:none;
+    height:8px;
+    border-radius:4px;
+    outline:none;
+    cursor:pointer;
+    background:linear-gradient(to right,#22cc33,#2255dd,#8833cc);
+    border:1.5px solid rgba(255,255,255,0.3);
+  }
+  #colorSlider::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:22px;height:22px;
+    border-radius:50%;
+    border:2.5px solid #fff;
+    background:#fff;
+    cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,0.5);
+  }
+  #colorPreview{
+    width:36px;height:36px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,0.5);
+    flex-shrink:0;
+  }
+  #colorLabel{color:#ccc;font-size:8px;margin-top:8px;text-align:center;}
+
+  /* Level grid */
+  #levelSection{background:rgba(255,255,255,0.07);border-radius:8px;padding:14px 16px;margin-bottom:22px;}
+  #levelGrid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+  }
+  .lvl-btn{
+    background:rgba(0,0,0,0.4);
+    border:2px solid #5a8a30;
+    border-radius:8px;
+    color:#b8d98a;
+    font-family:'Press Start 2P',monospace;
+    font-size:10px;
+    padding:10px 0;
+    cursor:pointer;
+    transition:all 0.15s;
+    position:relative;
+  }
+  .lvl-btn:hover{background:rgba(90,138,48,0.4);border-color:#f5e642;color:#f5e642;transform:scale(1.05);}
+  .lvl-btn.selected{background:rgba(245,230,66,0.2);border-color:#f5e642;color:#f5e642;}
+  .lvl-btn .stars{font-size:7px;display:block;margin-top:4px;color:#f5e642;}
+
+  /* Start button */
+  #startBtn{
+    background:#f5e642;
+    color:#2d5a1b;
+    border:none;
+    padding:14px 40px;
+    font-family:'Press Start 2P',monospace;
+    font-size:13px;
+    border-radius:6px;
+    cursor:pointer;
+    box-shadow:0 5px 0 #5a3a00;
+    transition:all 0.1s;
+    display:block;
+    width:100%;
+  }
+  #startBtn:hover{transform:translateY(-2px);box-shadow:0 7px 0 #5a3a00;}
+  #startBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #5a3a00;}
+
+  /* ---- GAME SCREEN ---- */
+  #gameScreen{text-align:center;}
+  #gameHeader{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:10px;
+    padding:0 2px;
+  }
+  .hud-box{
+    background:rgba(0,0,0,0.5);
+    border:1.5px solid #f5e642;
+    border-radius:6px;
+    padding:6px 12px;
+    color:#f5e642;
+    font-size:7px;
+    min-width:80px;
+    text-align:center;
+  }
+  .hud-box span{display:block;font-size:14px;color:#fff;margin-top:3px;}
+  #menuBackBtn{
+    background:transparent;
+    border:1.5px solid #5a8a30;
+    border-radius:6px;
+    color:#b8d98a;
+    font-family:'Press Start 2P',monospace;
+    font-size:7px;
+    padding:6px 10px;
+    cursor:pointer;
+  }
+  #menuBackBtn:hover{border-color:#f5e642;color:#f5e642;}
+
+  /* Level info bar */
+  #levelBar{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:8px;
+    padding:0 2px;
+  }
+  #levelBar .lname{color:#b8d98a;font-size:7px;}
+  #progressBar{
+    flex:1;margin:0 10px;
+    height:8px;
+    background:rgba(0,0,0,0.4);
+    border-radius:4px;
+    border:1px solid #5a8a30;
+    overflow:hidden;
+  }
+  #progressFill{
+    height:100%;
+    background:#f5e642;
+    border-radius:4px;
+    transition:width 0.3s;
+  }
+  #levelBar .ltarget{color:#f5e642;font-size:7px;}
+
+  #canvasWrap{
+    position:relative;
+    display:inline-block;
+    border:4px solid #5a3a00;
+    border-radius:4px;
+    box-shadow:0 0 0 2px #f5e642,0 8px 40px rgba(0,0,0,0.7);
+  }
+  canvas{display:block;}
+
+  #pauseOverlay,#endOverlay{
+    position:absolute;
+    top:0;left:0;right:0;bottom:0;
+    background:rgba(0,0,0,0.75);
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    border-radius:2px;
+  }
+  #pauseOverlay.show,#endOverlay.show{display:flex;}
+  #pauseOverlay h2,#endOverlay h2{color:#f5e642;font-size:16px;text-shadow:2px 2px 0 #5a3a00;margin-bottom:10px;}
+  #pauseOverlay p,#endOverlay p{color:#ccc;font-size:8px;margin-bottom:16px;line-height:2;text-align:center;}
+  .ov-btn{
+    background:#f5e642;color:#2d5a1b;
+    border:none;padding:10px 24px;
+    font-family:'Press Start 2P',monospace;font-size:9px;
+    border-radius:5px;cursor:pointer;
+    box-shadow:0 4px 0 #5a3a00;margin:4px;
+    transition:all 0.1s;
+  }
+  .ov-btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 #5a3a00;}
+  .ov-btn.secondary{background:transparent;color:#b8d98a;border:1.5px solid #5a8a30;box-shadow:none;}
+  .ov-btn.secondary:hover{border-color:#f5e642;color:#f5e642;}
+
+  #gameFooter{color:#b8d98a;font-size:7px;margin-top:8px;text-align:center;line-height:2;}
+</style>
+</head><body>
+<div id="app">
+
+  <!-- MAIN MENU -->
+  <div id="menuScreen" class="screen active">
+    <h1>FARM SNAKE</h1>
+    <div class="tagline">EAT CHERRIES. GROW BIG. SURVIVE.</div>
+
+    <div id="colorSection">
+      <div class="section-title">SNAKE COLOR</div>
+      <div id="colorSliderWrap">
+        <div id="colorPreview"></div>
+        <input type="range" id="colorSlider" min="0" max="2" step="1" value="0">
+      </div>
+      <div id="colorLabel">GREEN</div>
+    </div>
+
+    <div id="levelSection">
+      <div class="section-title">SELECT LEVEL</div>
+      <div id="levelGrid"></div>
+    </div>
+
+    <button id="startBtn">START GAME</button>
+  </div>
+
+  <!-- GAME -->
+  <div id="gameScreen" class="screen">
+    <div id="gameHeader">
+      <button id="menuBackBtn">MENU</button>
+      <div class="hud-box">SCORE<span id="hudScore">0</span></div>
+      <div class="hud-box">BEST<span id="hudBest">0</span></div>
+      <div class="hud-box">LIVES<span id="hudLives">3</span></div>
+    </div>
+    <div id="levelBar">
+      <div class="lname" id="lvlName">LEVEL 1</div>
+      <div id="progressBar"><div id="progressFill" style="width:0%"></div></div>
+      <div class="ltarget" id="lvlTarget">0/5</div>
+    </div>
+    <div id="canvasWrap">
+      <canvas id="gc" width="480" height="480"></canvas>
+      <div id="pauseOverlay">
+        <h2>PAUSED</h2>
+        <p>Press P to resume</p>
+        <button class="ov-btn" id="resumeBtn">RESUME</button>
+        <button class="ov-btn secondary" id="pauseMenuBtn">MAIN MENU</button>
+      </div>
+      <div id="endOverlay">
+        <h2 id="endTitle">LEVEL COMPLETE!</h2>
+        <p id="endMsg"></p>
+        <button class="ov-btn" id="nextLvlBtn">NEXT LEVEL</button>
+        <button class="ov-btn secondary" id="retryBtn">RETRY</button>
+        <button class="ov-btn secondary" id="endMenuBtn">MAIN MENU</button>
+      </div>
+    </div>
+    <div id="gameFooter">ARROWS / WASD to move &nbsp;|&nbsp; P = pause</div>
+  </div>
+
+</div>
+<script>
+// =================== LEVEL DEFINITIONS ===================
+const LEVELS = [
+  { name:'SPROUT FIELD',   target:5,  speed:200, walls:[], bonus:false, desc:'Nice and easy. Eat 5 cherries!' },
+  { name:'WHEAT FARM',    target:7,  speed:175, walls:[], bonus:false, desc:'A bit faster now. Eat 7 cherries.' },
+  { name:'CORN MAZE',     target:8,  speed:165, walls:[[5,5],[5,6],[5,7],[5,8],[5,9],[5,10],[5,11]], bonus:false, desc:'Watch out for the fence!' },
+  { name:'HARVEST RUSH',  target:10, speed:150, walls:[[10,3],[10,4],[10,5],[10,19],[10,18],[10,17]], bonus:false, desc:'Faster! Reach 10 cherries.' },
+  { name:'PUMPKIN PATCH', target:10, speed:140, walls:[[4,4],[4,5],[4,19],[4,18],[19,4],[19,5],[19,18],[19,19]], bonus:true,  desc:'Power cherries appear! Eat 10.' },
+  { name:'SUNFLOWER ROW', target:12, speed:130, walls:[[3,3],[3,4],[3,5],[3,6],[20,3],[20,4],[20,5],[20,6],[12,10],[12,11],[12,12],[12,13]], bonus:true, desc:'12 cherries through the maze!' },
+  { name:'BARN YARD',     target:12, speed:120, walls:[[6,6],[6,7],[6,16],[6,17],[17,6],[17,7],[17,16],[17,17],[11,0],[11,1],[11,22],[11,23]], bonus:true, desc:'Tight corners. Stay sharp.' },
+  { name:'STORM SEASON',  target:15, speed:105, walls:[[2,2],[2,3],[2,20],[2,21],[21,2],[21,3],[21,20],[21,21],[8,8],[8,9],[8,14],[8,15],[15,8],[15,9],[15,14],[15,15]], bonus:true, desc:'The storm is here. 15 cherries!' },
+  { name:'SCARECROW ALLEY',target:15,speed:90,  walls:[[5,0],[5,1],[5,22],[5,23],[18,0],[18,1],[18,22],[18,23],[0,11],[1,11],[22,11],[23,11],[11,0],[11,1],[11,22],[11,23]], bonus:true, desc:'Almost there. Prove yourself.' },
+  { name:'GOLDEN HARVEST', target:20, speed:75, walls:[[4,4],[4,5],[4,6],[4,17],[4,18],[4,19],[19,4],[19,5],[19,6],[19,17],[19,18],[19,19],[11,8],[11,9],[11,10],[11,13],[11,14],[11,15],[8,11],[9,11],[10,11],[13,11],[14,11],[15,11]], bonus:true, desc:'THE FINAL HARVEST. 20 cherries. GLHF.' },
+];
+
+// =================== SNAKE COLOR THEMES ===================
+const SNAKE_COLORS = [
+  { label:'GREEN',  head:'#1aff3a', body:'#22cc33', outline:'#0a7a1a', shine:'rgba(100,255,120,0.3)' },
+  { label:'BLUE',   head:'#4ac8ff', body:'#1a88ee', outline:'#0a4a99', shine:'rgba(100,180,255,0.3)' },
+  { label:'PURPLE', head:'#cc66ff', body:'#9933dd', outline:'#5a0a99', shine:'rgba(180,100,255,0.3)' },
+];
+
+// =================== STATE ===================
+let selectedLevel = 0;
+let selectedColor = 0;
+let bestScores = Array(10).fill(0);
+let lives = 3;
+let score = 0;
+let best = 0;
+let snake, dir, nextDir, food, bonusFood;
+let cherriesEaten = 0;
+let gameLoop, running, paused;
+let bonusTimer = null;
+
+const GRID = 20;
+const COLS = 24; // 480/20
+const ROWS = 24;
+
+const canvas = document.getElementById('gc');
+const ctx = canvas.getContext('2d');
+
+// =================== MENU SETUP ===================
+function buildLevelGrid() {
+  const grid = document.getElementById('levelGrid');
+  grid.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'lvl-btn' + (i === selectedLevel ? ' selected' : '');
+    const stars = Math.min(3, Math.floor(bestScores[i] / (lv.target * 10)));
+    btn.innerHTML = (i+1) + '<span class="stars">' + '★'.repeat(stars) + '☆'.repeat(3-stars) + '</span>';
+    btn.title = lv.name + ' — ' + lv.desc;
+    btn.onclick = () => {
+      selectedLevel = i;
+      document.querySelectorAll('.lvl-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function updateColorUI() {
+  const c = SNAKE_COLORS[selectedColor];
+  document.getElementById('colorPreview').style.background = c.head;
+  document.getElementById('colorLabel').textContent = c.label;
+}
+
+document.getElementById('colorSlider').addEventListener('input', function() {
+  selectedColor = parseInt(this.value);
+  updateColorUI();
+});
+
+// =================== SCREEN SWITCHING ===================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// =================== DRAWING ===================
+function drawBg() {
+  const lv = LEVELS[selectedLevel];
+  const wallSet = new Set(lv.walls.map(w => w[0]+','+w[1]));
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const x = c*GRID, y = r*GRID;
+      if (wallSet.has(c+','+r)) {
+        ctx.fillStyle = '#5a3a00';
+        ctx.fillRect(x,y,GRID,GRID);
+        ctx.fillStyle = '#7a5520';
+        ctx.fillRect(x+1,y+1,GRID-2,6);
+        ctx.fillStyle = '#3a2000';
+        ctx.fillRect(x+1,y+GRID-4,GRID-2,3);
+      } else {
+        ctx.fillStyle = (r+c)%2===0 ? '#4a9e28' : '#3a8a1a';
+        ctx.fillRect(x,y,GRID,GRID);
+        const seed=(r*31+c*17)%7;
+        if(seed===0||seed===3){
+          ctx.fillStyle='#2d6e12';
+          ctx.fillRect(x+3,y+13,2,5);
+          ctx.fillRect(x+8,y+11,2,7);
+          ctx.fillRect(x+14,y+13,2,5);
+        }
+      }
+    }
+  }
+  // Fence border
+  ctx.strokeStyle='#8B5E3C'; ctx.lineWidth=3;
+  ctx.strokeRect(1,1,canvas.width-2,canvas.height-2);
+  ctx.fillStyle='#6B3E20';
+  [0,80,160,240,320,400,480].forEach(x=>{
+    ctx.fillRect(x-4,0,8,12);
+    ctx.fillRect(x-4,canvas.height-12,8,12);
+  });
+  [0,80,160,240,320,400,480].forEach(y=>{
+    ctx.fillRect(0,y-4,12,8);
+    ctx.fillRect(canvas.width-12,y-4,12,8);
+  });
+}
+
+function drawSnake() {
+  const c = SNAKE_COLORS[selectedColor];
+  snake.forEach((seg,i)=>{
+    const x=seg.x*GRID, y=seg.y*GRID;
+    const isHead=i===0;
+    ctx.fillStyle='rgba(0,0,0,0.2)';
+    ctx.beginPath(); ctx.roundRect(x+2,y+3,GRID-2,GRID-2,5); ctx.fill();
+    ctx.fillStyle=isHead?c.head:c.body;
+    ctx.beginPath(); ctx.roundRect(x+1,y+1,GRID-2,GRID-2,isHead?6:4); ctx.fill();
+    ctx.strokeStyle=c.outline; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.roundRect(x+1,y+1,GRID-2,GRID-2,isHead?6:4); ctx.stroke();
+    ctx.fillStyle=c.shine;
+    ctx.beginPath(); ctx.ellipse(x+6,y+5,4,2.5,-0.4,0,Math.PI*2); ctx.fill();
+    if(!isHead&&i%2===0){
+      ctx.strokeStyle='rgba(0,0,0,0.15)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.arc(x+GRID/2,y+GRID/2,4,0,Math.PI*2); ctx.stroke();
+    }
+    if(isHead){
+      const eyeMap={
+        right:[{ex:14,ey:5},{ex:14,ey:13}],
+        left:[{ex:4,ey:5},{ex:4,ey:13}],
+        up:[{ex:5,ey:4},{ex:13,ey:4}],
+        down:[{ex:5,ey:14},{ex:13,ey:14}],
+      };
+      (eyeMap[dir]||eyeMap.right).forEach(e=>{
+        ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(x+e.ex,y+e.ey,2.5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x+e.ex+0.8,y+e.ey-0.8,0.9,0,Math.PI*2); ctx.fill();
+      });
+    }
+  });
+}
+
+function drawCherry(cx,cy,bonus){
+  ctx.strokeStyle='#5a3a00'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.moveTo(cx,cy-6);
+  ctx.bezierCurveTo(cx,cy-12,cx+5,cy-14,cx+5,cy-9); ctx.stroke();
+  ctx.shadowColor=bonus?'rgba(255,165,0,0.7)':'rgba(220,0,30,0.7)';
+  ctx.shadowBlur=10;
+  const grd=ctx.createRadialGradient(cx-2,cy-2,1,cx,cy,7);
+  if(bonus){
+    grd.addColorStop(0,'#ffe066'); grd.addColorStop(1,'#ff9900');
+  } else {
+    grd.addColorStop(0,'#ff4466'); grd.addColorStop(1,'#e8001c');
+  }
+  ctx.fillStyle=grd;
+  ctx.beginPath(); ctx.arc(cx,cy,7,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle=bonus?'rgba(255,255,200,0.6)':'rgba(255,150,170,0.5)';
+  ctx.globalAlpha=0.6;
+  ctx.beginPath(); ctx.ellipse(cx-2,cy-3,2.5,1.5,-0.5,0,Math.PI*2); ctx.fill();
+  ctx.globalAlpha=1;
+}
+
+function drawFood(){
+  const fx=food.x*GRID+GRID/2, fy=food.y*GRID+GRID/2+2;
+  drawCherry(fx,fy,false);
+  if(bonusFood){
+    const bx=bonusFood.x*GRID+GRID/2, by=bonusFood.y*GRID+GRID/2+2;
+    drawCherry(bx,by,true);
+  }
+}
+
+function render(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawBg(); drawFood(); drawSnake();
+  updateHUD();
+}
+
+// =================== HUD ===================
+function updateHUD(){
+  document.getElementById('hudScore').textContent=score;
+  document.getElementById('hudBest').textContent=best;
+  document.getElementById('hudLives').textContent=lives;
+  const lv=LEVELS[selectedLevel];
+  document.getElementById('lvlName').textContent='LEVEL '+(selectedLevel+1)+': '+lv.name;
+  document.getElementById('lvlTarget').textContent=cherriesEaten+'/'+lv.target;
+  const pct=Math.min(100,(cherriesEaten/lv.target)*100);
+  document.getElementById('progressFill').style.width=pct+'%';
+}
+
+// =================== GAME LOGIC ===================
+function getWallSet(){
+  return new Set(LEVELS[selectedLevel].walls.map(w=>w[0]+','+w[1]));
+}
+
+function isOccupied(x,y,ws){
+  return ws.has(x+','+y)||snake.some(s=>s.x===x&&s.y===y);
+}
+
+function spawnFood(){
+  const ws=getWallSet();
+  let pos;
+  do{ pos={x:Math.floor(Math.random()*(COLS-2))+1,y:Math.floor(Math.random()*(ROWS-2))+1}; }
+  while(isOccupied(pos.x,pos.y,ws)||(bonusFood&&bonusFood.x===pos.x&&bonusFood.y===pos.y));
+  food=pos;
+}
+
+function spawnBonus(){
+  if(!LEVELS[selectedLevel].bonus) return;
+  const ws=getWallSet();
+  let pos;
+  do{ pos={x:Math.floor(Math.random()*(COLS-2))+1,y:Math.floor(Math.random()*(ROWS-2))+1}; }
+  while(isOccupied(pos.x,pos.y,ws)||pos.x===food.x&&pos.y===food.y);
+  bonusFood=pos;
+  if(bonusTimer) clearTimeout(bonusTimer);
+  bonusTimer=setTimeout(()=>{ bonusFood=null; render(); },7000);
+}
+
+function initRound(){
+  const mid=Math.floor(COLS/2);
+  snake=[{x:mid,y:mid},{x:mid-1,y:mid},{x:mid-2,y:mid}];
+  dir='right'; nextDir='right';
+  bonusFood=null;
+  spawnFood();
+}
+
+function startGame(){
+  score=0; lives=3; cherriesEaten=0;
+  showScreen('gameScreen');
+  document.getElementById('endOverlay').classList.remove('show');
+  document.getElementById('pauseOverlay').classList.remove('show');
+  initRound();
+  running=true; paused=false;
+  clearInterval(gameLoop);
+  gameLoop=setInterval(tick,LEVELS[selectedLevel].speed);
+  render();
+}
+
+function tick(){
+  if(!running||paused) return;
+  dir=nextDir;
+  const head={...snake[0]};
+  if(dir==='right') head.x++;
+  else if(dir==='left') head.x--;
+  else if(dir==='up') head.y--;
+  else head.y++;
+
+  const ws=getWallSet();
+  const hitWall=head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS;
+  const hitInternalWall=ws.has(head.x+','+head.y);
+  const hitSelf=snake.some(s=>s.x===head.x&&s.y===head.y);
+
+  if(hitWall||hitInternalWall||hitSelf){
+    lives--;
+    if(lives<=0){ endLevel(false); return; }
+    // Lose a life, reset position
+    initRound();
+    render(); return;
+  }
+
+  snake.unshift(head);
+  let ate=false;
+
+  if(head.x===food.x&&head.y===food.y){
+    ate=true;
+    score+=10*(selectedLevel+1);
+    cherriesEaten++;
+    if(score>best) best=score;
+    spawnFood();
+    // Spawn bonus every 3 cherries
+    if(cherriesEaten%3===0) spawnBonus();
+    if(cherriesEaten>=LEVELS[selectedLevel].target){ endLevel(true); return; }
+  }
+
+  if(bonusFood&&head.x===bonusFood.x&&head.y===bonusFood.y){
+    ate=true;
+    score+=30*(selectedLevel+1);
+    if(score>best) best=score;
+    bonusFood=null;
+    if(bonusTimer) clearTimeout(bonusTimer);
+    // Grow extra 2
+    snake.push({...snake[snake.length-1]});
+    snake.push({...snake[snake.length-1]});
+  }
+
+  if(!ate) snake.pop();
+  render();
+}
+
+function endLevel(success){
+  clearInterval(gameLoop);
+  running=false;
+  if(bonusTimer) clearTimeout(bonusTimer);
+  if(success && score>bestScores[selectedLevel]){
+    bestScores[selectedLevel]=score;
+    buildLevelGrid();
+  }
+  const ov=document.getElementById('endOverlay');
+  const title=document.getElementById('endTitle');
+  const msg=document.getElementById('endMsg');
+  const nextBtn=document.getElementById('nextLvlBtn');
+  if(success){
+    title.textContent='LEVEL COMPLETE!';
+    msg.innerHTML='Score: '+score+'<br>Cherries: '+cherriesEaten+'<br>Lives left: '+lives;
+    nextBtn.style.display=selectedLevel<9?'inline-block':'none';
+    if(selectedLevel===9){ title.textContent='YOU WIN! ALL LEVELS DONE!'; }
+  } else {
+    title.textContent='GAME OVER';
+    msg.innerHTML='Score: '+score+'<br>Cherries: '+cherriesEaten+'<br>No lives left!';
+    nextBtn.style.display='none';
+  }
+  ov.classList.add('show');
+}
+
+// =================== BUTTON HANDLERS ===================
+document.getElementById('startBtn').onclick=startGame;
+document.getElementById('menuBackBtn').onclick=()=>{
+  clearInterval(gameLoop); running=false;
+  if(bonusTimer) clearTimeout(bonusTimer);
+  showScreen('menuScreen'); buildLevelGrid();
+};
+document.getElementById('resumeBtn').onclick=()=>{
+  paused=false;
+  document.getElementById('pauseOverlay').classList.remove('show');
+};
+document.getElementById('pauseMenuBtn').onclick=()=>{
+  clearInterval(gameLoop); running=false;
+  if(bonusTimer) clearTimeout(bonusTimer);
+  showScreen('menuScreen'); buildLevelGrid();
+};
+document.getElementById('nextLvlBtn').onclick=()=>{
+  selectedLevel=Math.min(9,selectedLevel+1);
+  document.getElementById('endOverlay').classList.remove('show');
+  startGame();
+};
+document.getElementById('retryBtn').onclick=()=>{
+  document.getElementById('endOverlay').classList.remove('show');
+  startGame();
+};
+document.getElementById('endMenuBtn').onclick=()=>{
+  showScreen('menuScreen'); buildLevelGrid();
+};
+
+// =================== KEYBOARD ===================
+document.addEventListener('keydown',e=>{
+  const map={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',
+             ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+  const opp={up:'down',down:'up',left:'right',right:'left'};
+  if(e.key==='p'||e.key==='P'){
+    if(!running) return;
+    paused=!paused;
+    document.getElementById('pauseOverlay').classList.toggle('show',paused);
+    return;
+  }
+  if(map[e.key]&&map[e.key]!==opp[dir]){
+    nextDir=map[e.key];
+    e.preventDefault();
+  }
+});
+
+// =================== INIT ===================
+buildLevelGrid();
+updateColorUI();
+
+// Preview on menu
+ctx.clearRect(0,0,canvas.width,canvas.height);
+snake=[{x:12,y:12},{x:11,y:12},{x:10,y:12}];
+dir='right';
+food={x:15,y:12};
+bonusFood=null;
+drawBg(); drawFood(); drawSnake();
+</script>
+</body></html>
